@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>संतोष कुमार सतीश कुमार शाह ज्वेलर्स — Jewellery Calculator</title>
+  <meta name="description" content="संतोष कुमार सतीश कुमार शाह ज्वेलर्स — Gold & Diamond jewellery calculator (diamond in cents, fixed 3% GST)." />
+  <meta name="theme-color" content="#B8860B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="शाह ज्वेलर्स" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #f8f5ef;
+      --card: #ffffff;
+      --border: #ddd3c2;
+      --divider: #ebe4d8;
+      --text: #1c1917;
+      --muted: #675d52;
+      --placeholder: #a49888;
+      --primary: #a67208;
+      --primary-hover: #8a5e06;
+      --primary-text: #ffffff;
+      --gold: #c9920e;
+      --making: #2563eb;
+      --diamond: #0891b2;
+      --gst: #15803d;
+      --error: #dc2626;
+      --chip-bg: #f2ece1;
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121110;
+        --card: #1d1b18;
+        --border: #3a342c;
+        --divider: #2c2721;
+        --text: #f5f2ec;
+        --muted: #a99f91;
+        --placeholder: #6e655a;
+        --primary: #d99b1c;
+        --primary-hover: #e5aa30;
+        --primary-text: #141210;
+        --gold: #e0a626;
+        --making: #60a5fa;
+        --diamond: #22d3ee;
+        --gst: #4ade80;
+        --error: #f87171;
+        --chip-bg: #27231e;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    .hidden { display: none !important; }
+
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
+    .header {
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shop-name {
+      margin: 0;
+      text-align: center;
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-sub span {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--card);
+      border: 2px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-sm.muted { color: var(--muted); }
+    .btn-sm:hover { background: var(--chip-bg); }
+
+    .badge {
+      background: var(--primary);
+      color: var(--primary-text);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .wrap { padding: 18px 20px; }
+      .shop-name { font-size: 28px; }
+      .grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sub-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .gst-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--gst);
+    }
+
+    .unit-toggle {
+      display: inline-flex;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .unit-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .unit-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 11px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+
+    .input-box input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 21px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .input-box.sm input { font-size: 19px; }
+    .input-box input::placeholder { color: var(--placeholder); }
+
+    .prefix {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-right: 5px;
+      user-select: none;
+    }
+
+    .suffix {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-left: 5px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gold-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 460px) {
+      .gold-row { grid-template-columns: 5fr 7fr; }
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: var(--primary);
+      color: var(--text);
+      background: color-mix(in srgb, var(--primary) 16%, transparent);
+    }
+
+    .diamond-box {
+      padding-top: 10px;
+      border-top: 2px solid var(--divider);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .diamond-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .diamond-title small {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .diamond-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .eff-rate {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .total-amount {
+      font-size: 40px;
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    @media (min-width: 720px) {
+      .total-amount { font-size: 46px; }
+    }
+
+    .bar-wrap { display: flex; flex-direction: column; gap: 6px; }
+
+    .bar {
+      height: 10px;
+      width: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--divider);
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend strong { color: var(--text); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .rows {
+      border-top: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+    }
+
+    .row + .row { border-top: 1px solid var(--divider); }
+    .row-label { font-size: 14px; font-weight: 700; }
+    .row-label small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+    .row-val { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .row.muted .row-label, .row.muted .row-val { color: var(--muted); font-size: 14px; font-weight: 700; }
+    .row-val.gst { color: var(--gst); }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--primary);
+      color: var(--primary-text);
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-outline:hover { background: var(--chip-bg); }
+
+    .status {
+      min-height: 16px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin: 4px 0 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    .modal-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .saved-item .title { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .saved-item .sub { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .saved-item .amt { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .del-btn {
+      border: 0;
+      background: transparent;
+      color: var(--error);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-top: 2px solid var(--border);
+      background: var(--bg);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; color: #111; }
+      .card { box-shadow: none; border-color: #999; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <h1 class="shop-name">संतोष कुमार सतीश कुमार शाह ज्वेलर्स</h1>
+      <div class="subbar">
+        <div class="brand-sub">
+          <div class="logo" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9920e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 3h12l4 6-10 13L2 9z"></path>
+              <path d="M2 9h20"></path>
+            </svg>
+          </div>
+          <span>Jewellery Calculator</span>
+        </div>
+
+        <div class="header-actions no-print">
+          <button id="openSavedBtn" type="button" class="btn-sm">
+            Saved <span id="savedBadge" class="badge">0</span>
+          </button>
+          <button id="resetBtn" type="button" class="btn-sm muted">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card no-print" aria-label="Inputs">
+        <div class="gold-row">
+          <div class="field">
+            <label for="weightInput">Gold Weight</label>
+            <div class="input-box">
+              <input id="weightInput" type="number" inputmode="decimal" min="0" step="0.001" value="10" placeholder="0" />
+              <span class="suffix">g</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="rateInput">Gold Rate</label>
+              <div class="unit-toggle" role="group" aria-label="Gold rate unit">
+                <button id="unit10gBtn" type="button" class="unit-btn active" aria-pressed="true">10g</button>
+                <button id="unit1gBtn" type="button" class="unit-btn" aria-pressed="false">1g</button>
+              </div>
+            </div>
+            <div class="input-box">
+              <span class="prefix">₹</span>
+              <input id="rateInput" type="number" inputmode="decimal" min="0" step="1" value="80000" placeholder="0" />
+              <span id="convertedHint" class="suffix">₹8,000/g</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="field-head">
+            <label for="makingInput">Making Charge (%)</label>
+            <span class="gst-pill">GST 3% Fixed</span>
+          </div>
+          <div class="input-box">
+            <input id="makingInput" type="number" inputmode="decimal" min="0" step="0.1" value="10" placeholder="0" />
+            <span class="suffix" style="font-size:15px;">%</span>
+          </div>
+          <div class="presets" role="group" aria-label="Making charge presets">
+            <button type="button" data-making="10" class="chip preset-making">10%</button>
+            <button type="button" data-making="11" class="chip preset-making">11%</button>
+            <button type="button" data-making="12" class="chip preset-making">12%</button>
+            <button type="button" data-making="13" class="chip preset-making">13%</button>
+            <button type="button" data-making="14" class="chip preset-making">14%</button>
+            <button type="button" data-making="15" class="chip preset-making">15%</button>
+            <button type="button" data-making="16" class="chip preset-making">16%</button>
+          </div>
+        </div>
+
+        <div class="diamond-box">
+          <div class="field-head">
+            <span class="diamond-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--diamond)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3h12l4 6-10 13L2 9z"></path>
+                <path d="M2 9h20"></path>
+              </svg>
+              Diamond <small>(1.30 = 1 ct 30 cent)</small>
+            </span>
+            <span id="diamondCalcBadge" class="diamond-val">₹0</span>
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <label for="diamondCentInput" class="sub-label">Weight (ct.cent)</label>
+              <div class="input-box sm">
+                <input id="diamondCentInput" type="number" inputmode="decimal" min="0" step="0.01" value="" placeholder="1.30" />
+                <span class="suffix">ct</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="diamondRateInput" class="sub-label">Price (₹ / carat)</label>
+              <div class="input-box sm">
+                <span class="prefix" style="font-size:16px;">₹</span>
+                <input id="diamondRateInput" type="number" inputmode="decimal" min="0" step="100" value="" placeholder="0" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Total Bill">
+        <div>
+          <div class="hero-top">
+            <span class="hero-label">Total Payable</span>
+            <span id="effRateBadge" class="eff-rate">₹9,064 / g</span>
+          </div>
+          <div id="finalTotalDisplay" class="total-amount">₹90,640</div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar" role="img" aria-label="Cost breakdown bar">
+            <div id="barGold" class="bar-seg" style="width:88%; background:var(--gold);"></div>
+            <div id="barMaking" class="bar-seg" style="width:9%; background:var(--making);"></div>
+            <div id="barDiamond" class="bar-seg" style="width:0%; background:var(--diamond);"></div>
+            <div id="barGst" class="bar-seg" style="width:3%; background:var(--gst);"></div>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--gold)"></i>Gold <strong id="pctGold">88%</strong></span>
+            <span><i class="dot" style="background:var(--making)"></i>Making <strong id="pctMaking">9%</strong></span>
+            <span id="legendDiamond" class="hidden"><i class="dot" style="background:var(--diamond)"></i>Diamond <strong id="pctDiamond">0%</strong></span>
+            <span><i class="dot" style="background:var(--gst)"></i>GST <strong id="pctGst">3%</strong></span>
+          </div>
+        </div>
+
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">Gold Value <small id="goldSubText">(10g × ₹8,000)</small></span>
+            <span id="goldValueDisplay" class="row-val">₹80,000</span>
+          </div>
+          <div class="row">
+            <span id="makingLabel" class="row-label">Making (10%)</span>
+            <span id="makingValueDisplay" class="row-val">₹8,000</span>
+          </div>
+          <div id="diamondRow" class="row hidden">
+            <span class="row-label">Diamond <small id="diamondSubText">(0 cent)</small></span>
+            <span id="diamondValueDisplay" class="row-val">₹0</span>
+          </div>
+          <div class="row muted">
+            <span class="row-label">Subtotal</span>
+            <span id="subtotalDisplay" class="row-val">₹88,000</span>
+          </div>
+          <div class="row">
+            <span class="row-label">GST (3%)</span>
+            <span id="gstValueDisplay" class="row-val gst">+ ₹2,640</span>
+          </div>
+        </div>
+
+        <div class="no-print">
+          <div class="actions">
+            <button id="copyBtn" type="button" class="btn-primary">
+              <span id="copyBtnText">Copy Bill</span>
+            </button>
+            <button id="saveBtn" type="button" class="btn-outline">+ Save</button>
+            <button id="printBtn" type="button" class="btn-outline" title="Print" aria-label="Print">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path>
+                <rect x="6" y="14" width="12" height="8" rx="1"></rect>
+              </svg>
+            </button>
+          </div>
+          <p id="statusMsg" class="status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Saved Bills Modal -->
+  <div id="savedModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Saved Bills</h2>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="clearAllBtn" type="button" class="del-btn" style="font-size:12px;">Clear All</button>
+          <button id="closeSavedBtn" type="button" class="btn-sm" style="padding:5px 10px;">✕</button>
+        </div>
+      </div>
+      <div id="savedListWrap" class="modal-body"></div>
+      <div id="savedFooter" class="modal-foot hidden">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);">Combined Total</div>
+          <div id="combinedTotalDisplay" style="font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;">₹0</div>
+        </div>
+        <button id="copyAllBtn" type="button" class="btn-primary" style="flex:0 0 auto;padding:10px 16px;font-size:13px;">Copy All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SHOP_NAME = 'संतोष कुमार सतीश कुमार शाह ज्वेलर्स';
+      const FIXED_GST_PERCENT = 3;
+      const STORAGE_KEY = 'skss_jewellers_saved_v2';
+
+      const $ = id => document.getElementById(id);
+      const weightInput = $('weightInput');
+      const rateInput = $('rateInput');
+      const makingInput = $('makingInput');
+      const diamondCentInput = $('diamondCentInput');
+      const diamondRateInput = $('diamondRateInput');
+      const unit10gBtn = $('unit10gBtn');
+      const unit1gBtn = $('unit1gBtn');
+
+      let rateUnit = '10g';
+      let savedItems = [];
+      let msgTimer = null;
+
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (Array.isArray(parsed)) savedItems = parsed;
+      } catch (e) {}
+
+      const fmtWhole = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+      const fmtDec = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      function formatINR(val) {
+        const safe = Number.isFinite(val) ? val : 0;
+        return Math.abs(safe - Math.round(safe)) >= 0.005 ? fmtDec.format(safe) : fmtWhole.format(Math.round(safe));
+      }
+
+      function num(el) {
+        const v = parseFloat(el.value);
+        return Number.isFinite(v) && v >= 0 ? v : 0;
+      }
+
+      function trim(n) {
+        return Number(n.toFixed(3)).toString();
+      }
+
+      function flashMsg(text, isErr) {
+        const el = $('statusMsg');
+        el.textContent = text;
+        el.style.color = isErr ? 'var(--error)' : 'var(--gst)';
+        if (msgTimer) clearTimeout(msgTimer);
+        msgTimer = setTimeout(() => { el.textContent = ''; }, 2400);
+      }
+
+      function persist() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedItems)); } catch (e) {}
+      }
+
+      function formatDiamondWt(carats) {
+        const totalCents = Number((carats * 100).toFixed(2));
+        const wholeCt = Math.floor((totalCents + 1e-9) / 100);
+        const remCent = Number((totalCents - wholeCt * 100).toFixed(2));
+        if (wholeCt > 0 && remCent > 0) return `${wholeCt} ct ${trim(remCent)} cent`;
+        if (wholeCt > 0) return `${wholeCt} ct`;
+        return `${trim(remCent)} cent`;
+      }
+
+      function getCalc() {
+        const weight = num(weightInput);
+        const rawRate = num(rateInput);
+        const ratePerGram = rateUnit === '10g' ? rawRate / 10 : rawRate;
+        const ratePer10g = rateUnit === '10g' ? rawRate : rawRate * 10;
+        const makingPercent = num(makingInput);
+        const diamondCarats = num(diamondCentInput); // e.g. 1.30 = 1 carat 30 cents
+        const diamondCents = Number((diamondCarats * 100).toFixed(2));
+        const diamondRate = num(diamondRateInput); // ₹ per carat
+
+        const goldValue = weight * ratePerGram;
+        const makingValue = goldValue * (makingPercent / 100);
+        const diamondValue = diamondCarats * diamondRate;
+        const subtotal = goldValue + makingValue + diamondValue;
+        const gstPercent = FIXED_GST_PERCENT;
+        const gstValue = subtotal * (gstPercent / 100);
+        const total = subtotal + gstValue;
+        const effRate = weight > 0 ? total / weight : 0;
+
+        return {
+          weight, ratePerGram, ratePer10g, makingPercent, gstPercent,
+          diamondCents, diamondCarats, diamondRate,
+          goldValue, makingValue, diamondValue, subtotal, gstValue, total, effRate
+        };
+      }
+
+      function setUnit(unit) {
+        if (unit === rateUnit) return;
+        const curr = num(rateInput);
+        if (curr > 0) {
+          rateInput.value = unit === '1g' ? Number((curr / 10).toFixed(2)) : Number((curr * 10).toFixed(2));
+        }
+        rateUnit = unit;
+        unit10gBtn.classList.toggle('active', unit === '10g');
+        unit1gBtn.classList.toggle('active', unit === '1g');
+        unit10gBtn.setAttribute('aria-pressed', String(unit === '10g'));
+        unit1gBtn.setAttribute('aria-pressed', String(unit === '1g'));
+        calculate();
+      }
+
+      function calculate() {
+        const c = getCalc();
+        $('convertedHint').textContent = rateUnit === '10g' ? `${formatINR(c.ratePerGram)}/g` : `${formatINR(c.ratePer10g)}/10g`;
+
+        const dBadge = $('diamondCalcBadge');
+        if (c.diamondCarats > 0) {
+          dBadge.textContent = `${formatDiamondWt(c.diamondCarats)} = ${formatINR(c.diamondValue)}`;
+          dBadge.style.color = c.diamondValue > 0 ? 'var(--text)' : 'var(--muted)';
+        } else {
+          dBadge.textContent = '₹0';
+          dBadge.style.color = 'var(--muted)';
+        }
+
+        $('finalTotalDisplay').textContent = formatINR(c.total);
+        $('effRateBadge').textContent = c.weight > 0 ? `${formatINR(c.effRate)} / g` : '₹0 / g';
+        $('goldSubText').textContent = `(${trim(c.weight)}g × ${formatINR(c.ratePerGram)})`;
+        $('goldValueDisplay').textContent = formatINR(c.goldValue);
+        $('makingLabel').textContent = `Making (${trim(c.makingPercent)}%)`;
+        $('makingValueDisplay').textContent = formatINR(c.makingValue);
+
+        if (c.diamondValue > 0) {
+          $('diamondRow').classList.remove('hidden');
+          $('diamondSubText').textContent = `(${formatDiamondWt(c.diamondCarats)} × ${formatINR(c.diamondRate)}/ct)`;
+          $('diamondValueDisplay').textContent = formatINR(c.diamondValue);
+        } else {
+          $('diamondRow').classList.add('hidden');
+        }
+
+        $('subtotalDisplay').textContent = formatINR(c.subtotal);
+        $('gstValueDisplay').textContent = `+ ${formatINR(c.gstValue)}`;
+
+        const denom = c.total > 0 ? c.total : 1;
+        const pG = c.total > 0 ? (c.goldValue / denom) * 100 : 0;
+        const pM = c.total > 0 ? (c.makingValue / denom) * 100 : 0;
+        const pD = c.total > 0 ? (c.diamondValue / denom) * 100 : 0;
+        const pT = c.total > 0 ? (c.gstValue / denom) * 100 : 0;
+
+        $('barGold').style.width = `${pG}%`;
+        $('barMaking').style.width = `${pM}%`;
+        $('barDiamond').style.width = `${pD}%`;
+        $('barGst').style.width = `${pT}%`;
+        $('pctGold').textContent = `${Math.round(pG)}%`;
+        $('pctMaking').textContent = `${Math.round(pM)}%`;
+        $('pctDiamond').textContent = `${Math.round(pD)}%`;
+        $('pctGst').textContent = `${Math.round(pT)}%`;
+
+        $('legendDiamond').classList.toggle('hidden', !(c.diamondValue > 0));
+
+        document.querySelectorAll('.preset-making').forEach(b => b.classList.toggle('active', Math.abs(parseFloat(b.dataset.making) - num(makingInput)) < 1e-6));
+      }
+
+      function billText(c, idx) {
+        const head = idx ? `Item ${idx}:` : `${SHOP_NAME}\nJewellery Estimate`;
+        const ct = Number.isFinite(c.diamondCarats) ? c.diamondCarats : ((c.diamondCents || 0) / 100);
+        const lines = [
+          head,
+          `Gold Weight: ${trim(c.weight)} g`,
+          `Gold Rate: ${formatINR(c.ratePer10g)}/10g (${formatINR(c.ratePerGram)}/g)`,
+          `Gold Value: ${formatINR(c.goldValue)}`,
+          `Making (${trim(c.makingPercent)}%): ${formatINR(c.makingValue)}`
+        ];
+        if (c.diamondValue > 0) {
+          lines.push(`Diamond (${ct.toFixed(2)} ct = ${formatDiamondWt(ct)} × ${formatINR(c.diamondRate)}/ct): ${formatINR(c.diamondValue)}`);
+        }
+        lines.push(`Subtotal: ${formatINR(c.subtotal)}`);
+        lines.push(`GST (3%): ${formatINR(c.gstValue)}`);
+        lines.push(`Total Payable: ${formatINR(c.total)}`);
+        return lines.join('\n');
+      }
+
+      async function copyText(str, okMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(str);
+            flashMsg(okMsg);
+            return true;
+          }
+        } catch (e) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) { flashMsg(okMsg); return true; }
+        } catch (e) {}
+        flashMsg('Copy nahi ho paya — manually select karein.', true);
+        return false;
+      }
+
+      function renderSaved() {
+        $('savedBadge').textContent = String(savedItems.length);
+        const wrap = $('savedListWrap');
+        wrap.innerHTML = '';
+
+        if (savedItems.length === 0) {
+          $('savedFooter').classList.add('hidden');
+          const p = document.createElement('p');
+          p.style.cssText = 'text-align:center;color:var(--muted);font-weight:600;padding:24px 0;margin:0;';
+          p.textContent = 'Abhi koi bill save nahi hai.';
+          wrap.appendChild(p);
+          return;
+        }
+
+        $('savedFooter').classList.remove('hidden');
+        let sum = 0;
+
+        savedItems.forEach((it, idx) => {
+          sum += it.total;
+          const ct = Number.isFinite(it.diamondCarats) ? it.diamondCarats : ((it.diamondCents || 0) / 100);
+          const titleText = it.diamondValue > 0
+            ? `${trim(it.weight)}g Gold + ${formatDiamondWt(ct)} Diamond`
+            : `${trim(it.weight)}g · ${formatINR(it.ratePer10g)}/10g`;
+          const row = document.createElement('div');
+          row.className = 'saved-item';
+          row.innerHTML = `
+            <div style="min-width:0">
+              <div class="title">${titleText}</div>
+              <div class="sub">Making ${trim(it.makingPercent)}% · GST 3%</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+              <span class="amt">${formatINR(it.total)}</span>
+              <button type="button" class="del-btn" aria-label="Remove">✕</button>
+            </div>`;
+          row.querySelector('.del-btn').addEventListener('click', () => {
+            savedItems.splice(idx, 1);
+            persist();
+            renderSaved();
+          });
+          wrap.appendChild(row);
+        });
+
+        $('combinedTotalDisplay').textContent = formatINR(sum);
+      }
+
+      [weightInput, rateInput, makingInput, diamondCentInput, diamondRateInput].forEach(el => el.addEventListener('input', calculate));
+      unit10gBtn.addEventListener('click', () => setUnit('10g'));
+      unit1gBtn.addEventListener('click', () => setUnit('1g'));
+      document.querySelectorAll('.preset-making').forEach(b => b.addEventListener('click', () => { makingInput.value = b.dataset.making; calculate(); }));
+
+      $('resetBtn').addEventListener('click', () => {
+        weightInput.value = '';
+        rateInput.value = '';
+        makingInput.value = '10';
+        diamondCentInput.value = '';
+        diamondRateInput.value = '';
+        calculate();
+        weightInput.focus();
+      });
+
+      $('copyBtn').addEventListener('click', async () => {
+        const ok = await copyText(billText(getCalc()), 'Bill copy ho gaya!');
+        if (ok) {
+          $('copyBtnText').textContent = 'Copied!';
+          setTimeout(() => { $('copyBtnText').textContent = 'Copy Bill'; }, 1500);
+        }
+      });
+
+      $('saveBtn').addEventListener('click', () => {
+        const c = getCalc();
+        if (c.total <= 0) {
+          flashMsg('Weight ya price daalein.', true);
+          return;
+        }
+        savedItems.unshift(c);
+        persist();
+        renderSaved();
+        flashMsg(`Saved! (${savedItems.length})`);
+      });
+
+      $('printBtn').addEventListener('click', () => window.print());
+      $('openSavedBtn').addEventListener('click', () => { renderSaved(); $('savedModal').classList.remove('hidden'); });
+      $('closeSavedBtn').addEventListener('click', () => $('savedModal').classList.add('hidden'));
+      $('savedModal').addEventListener('click', e => { if (e.target === $('savedModal')) $('savedModal').classList.add('hidden'); });
+      $('clearAllBtn').addEventListener('click', () => { savedItems = []; persist(); renderSaved(); });
+      $('copyAllBtn').addEventListener('click', () => {
+        if (!savedItems.length) return;
+        const sum = savedItems.reduce((a, b) => a + b.total, 0);
+        const text = `${SHOP_NAME}\nJewellery Estimate (All Items)\n\n`
+          + savedItems.map((it, i) => billText(it, i + 1)).join('\n\n')
+          + `\n\nCombined Total: ${formatINR(sum)}`;
+        copyText(text, 'All bills copied!');
+      });
+
+      calculate();
+      renderSaved();
+    })();
+  </script>
+</body>
+</html>
